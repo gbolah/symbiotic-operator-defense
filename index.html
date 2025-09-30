@@ -5,313 +5,714 @@
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>Symbiotic Operator Defense</title>
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+  
   :root{
-    --neon-1:#00ff88;
-    --neon-2:#6ef0ff;
-    --bg-1:#041014;
-    --card:#07121a;
-    --muted:#bfeee0;
+    --primary: #00d4ff;
+    --secondary: #ff6b6b;
+    --accent: #4ecdc4;
+    --success: #45b7d1;
+    --warning: #f9ca24;
+    --bg-primary: #0a0e27;
+    --bg-secondary: #1a1f3a;
+    --bg-card: #252a4a;
+    --text-primary: #ffffff;
+    --text-secondary: #b8c5d6;
+    --border: rgba(0, 212, 255, 0.3);
+    --glow: 0 0 20px rgba(0, 212, 255, 0.5);
   }
-  html,body{height:100%;margin:0;background:radial-gradient(circle at 10% 10%, rgba(0,255,136,0.06), rgba(0,0,0,0.9)), linear-gradient(180deg,#001618,#001318);font-family:Inter,system-ui,Arial;color:var(--muted);-webkit-font-smoothing:antialiased}
-  .wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px;gap:18px;}
-  header{width:100%;max-width:1180px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-  .brand{display:flex;flex-direction:column}
-  .title{font-weight:900;color:var(--neon-1);font-size:22px;letter-spacing:0.6px;text-shadow:0 6px 18px rgba(0,255,136,0.06)}
-  .subtitle{font-size:12px;color:#9fd9c0}
-  .controls{display:flex;gap:8px;align-items:center}
-  .controls input{padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:var(--muted);min-width:180px}
-  .controls button{padding:8px 12px;border-radius:10px;border:none;background:var(--neon-1);color:#022;font-weight:800;cursor:pointer;box-shadow:0 10px 40px rgba(0,255,136,0.06)}
-  .main{width:100%;max-width:1180px;display:flex;gap:18px;align-items:flex-start;justify-content:center}
-  .board { background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:12px; padding:10px; border:1px solid rgba(0,255,136,0.04); box-shadow:0 30px 80px rgba(0,0,0,0.6); }
-  #canvasWrap{position:relative; width:calc(min(720px, 72vw)); aspect-ratio: 16/10; display:flex; align-items:center; justify-content:center}
-  canvas#game{ width:100%; height:100%; display:block; border-radius:8px; image-rendering:pixelated; background:linear-gradient(180deg,#071b18,#02100d)}
-  .hud{width:300px;padding:12px;border-radius:12px;background:linear-gradient(180deg, rgba(0,0,0,0.25), rgba(255,255,255,0.02)); border:1px solid rgba(255,255,255,0.02)}
-  .hud h3{margin:0;color:var(--neon-2);font-size:18px}
-  .row{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
-  .muted{font-size:13px;color:#9fd9c0}
-  .note{font-size:12px;color:#9fbfb0;margin-top:8px}
-  .btn{padding:8px 12px;border-radius:10px;border:none;background:var(--neon-1);color:#022;font-weight:800;cursor:pointer}
-  .small{font-size:13px;color:#cfeee0}
-  .overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:40;background:linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.8))}
-  .panel{background:var(--card);padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);min-width:320px;text-align:center}
-  .panel h2{color:var(--neon-1);margin:0 0 6px}
-  .panel p{color:var(--muted);margin:0 0 12px}
-  @media(max-width:900px){ .main{flex-direction:column;align-items:center} .hud{width:92%} #canvasWrap{width:92vw} header{flex-direction:column;align-items:flex-start} }
+  
+  * { box-sizing: border-box; }
+  
+  html, body {
+    height: 100%;
+    margin: 0;
+    font-family: 'Orbitron', monospace;
+    background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+  
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: 
+      radial-gradient(circle at 20% 20%, rgba(0, 212, 255, 0.1) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(255, 107, 107, 0.1) 0%, transparent 50%),
+      radial-gradient(circle at 40% 60%, rgba(78, 205, 196, 0.05) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: -1;
+  }
+  
+  .container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    gap: 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  
+  .title {
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+    font-weight: 900;
+    background: linear-gradient(45deg, var(--primary), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: var(--glow);
+    letter-spacing: 2px;
+  }
+  
+  .subtitle {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    font-weight: 400;
+  }
+  
+  .controls {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  
+  .input-group {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  
+  input {
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: 2px solid var(--border);
+    background: rgba(37, 42, 74, 0.8);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+    min-width: 180px;
+  }
+  
+  input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: var(--glow);
+  }
+  
+  .btn {
+    padding: 12px 20px;
+    border-radius: 8px;
+    border: none;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+  }
+  
+  .btn:hover::before {
+    left: 100%;
+  }
+  
+  .btn-primary {
+    background: linear-gradient(45deg, var(--primary), var(--accent));
+    color: var(--bg-primary);
+    box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+  }
+  
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 212, 255, 0.4);
+  }
+  
+  .btn-secondary {
+    background: linear-gradient(45deg, var(--secondary), var(--warning));
+    color: white;
+    box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+  }
+  
+  .btn-secondary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+  }
+  
+  .main-content {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    flex: 1;
+  }
+  
+  .game-area {
+    flex: 1;
+    background: rgba(37, 42, 74, 0.6);
+    border-radius: 16px;
+    padding: 20px;
+    border: 2px solid var(--border);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  }
+  
+  .canvas-container {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16/10;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid var(--primary);
+    box-shadow: inset 0 0 20px rgba(0, 212, 255, 0.2);
+  }
+  
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: linear-gradient(135deg, #0a1428 0%, #1a2744 100%);
+  }
+  
+  .sidebar {
+    width: 320px;
+    background: rgba(37, 42, 74, 0.8);
+    border-radius: 16px;
+    padding: 24px;
+    border: 2px solid var(--border);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    height: fit-content;
+  }
+  
+  .sidebar h3 {
+    margin: 0 0 20px 0;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--primary);
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+  
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  
+  .stat-card {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+  
+  .stat-label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  
+  .stat-value {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--primary);
+  }
+  
+  .action-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  
+  .help-text {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 8px;
+    border-left: 4px solid var(--accent);
+  }
+  
+  .overlay {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(5px);
+  }
+  
+  .modal {
+    background: var(--bg-card);
+    padding: 32px;
+    border-radius: 16px;
+    border: 2px solid var(--primary);
+    box-shadow: 0 16px 64px rgba(0, 0, 0, 0.5), var(--glow);
+    text-align: center;
+    min-width: 400px;
+    max-width: 90vw;
+  }
+  
+  .modal h2 {
+    margin: 0 0 16px 0;
+    font-size: 2rem;
+    font-weight: 900;
+    background: linear-gradient(45deg, var(--secondary), var(--warning));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  
+  .modal p {
+    margin: 0 0 24px 0;
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+  }
+  
+  /* Responsive */
+  @media (max-width: 1024px) {
+    .main-content {
+      flex-direction: column;
+    }
+    
+    .sidebar {
+      width: 100%;
+      order: -1;
+    }
+    
+    .stats-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    
+    .action-buttons {
+      flex-direction: row;
+      justify-content: center;
+    }
+  }
+  
+  @media (max-width: 768px) {
+    .container {
+      padding: 12px;
+    }
+    
+    .header {
+      text-align: center;
+      flex-direction: column;
+    }
+    
+    .controls {
+      justify-content: center;
+      width: 100%;
+    }
+    
+    .stats-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    
+    .action-buttons {
+      flex-direction: column;
+    }
+    
+    .modal {
+      min-width: auto;
+      margin: 20px;
+    }
+  }
+  
+  /* Animation */
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
+  
+  .placing {
+    animation: pulse 1s infinite;
+  }
+  
+  .glow-effect {
+    box-shadow: 0 0 30px var(--primary);
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
+<div class="container">
+  <header class="header">
     <div class="brand">
-      <div class="title">Symbiotic Operator Defense</div>
-      <div class="subtitle">Deploy operators. Secure the network. Protect the node.</div>
+      <div class="title">Symbiotic Defense</div>
+      <div class="subtitle">Deploy operators • Secure the network • Protect the node</div>
     </div>
-
+    
     <div class="controls">
-      <input id="username" placeholder="username (saved locally)" />
-      <button id="saveBtn">Save</button>
-      <button id="startBtn" class="btn">Start Wave</button>
+      <div class="input-group">
+        <input id="username" placeholder="Enter your username" />
+        <button id="saveBtn" class="btn btn-secondary">Save</button>
+      </div>
+      <button id="startBtn" class="btn btn-primary">Launch Wave</button>
     </div>
   </header>
-
-  <div class="main">
-    <div class="board">
-      <div id="canvasWrap">
-        <canvas id="game"></canvas>
+  
+  <div class="main-content">
+    <div class="game-area">
+      <div class="canvas-container">
+        <canvas id="gameCanvas"></canvas>
       </div>
     </div>
-
-    <div class="hud">
-      <h3 id="playerLabel">Player: —</h3>
-      <div class="row"><div class="small">Score</div><div id="score" class="small">0</div></div>
-      <div class="row"><div class="small">High</div><div id="high" class="small">0</div></div>
-      <div class="row"><div class="small">Wave</div><div id="wave" class="small">0</div></div>
-      <div class="row"><div class="small">Lives</div><div id="lives" class="small">5</div></div>
-
-      <div style="margin-top:10px">
-        <button id="placeBtn" class="btn">Place Operator (P)</button>
-        <button id="sellBtn" style="margin-left:8px" class="btn">Sell (S)</button>
+    
+    <div class="sidebar">
+      <h3 id="playerName">Commander</h3>
+      
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">Score</span>
+          <span class="stat-value" id="score">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Best</span>
+          <span class="stat-value" id="highScore">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Wave</span>
+          <span class="stat-value" id="wave">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Lives</span>
+          <span class="stat-value" id="lives">5</span>
+        </div>
       </div>
-
-      <div class="note">Click on the map to place operator when in PLACE mode. Operators auto-fire. Prevent enemies reaching the far right.</div>
+      
+      <div class="action-buttons">
+        <button id="placeBtn" class="btn btn-primary">Deploy Operator (P)</button>
+        <button id="sellBtn" class="btn btn-secondary">Remove (R)</button>
+      </div>
+      
+      <div class="help-text">
+        <strong>Mission Brief:</strong><br>
+        Click the map to deploy operators when in DEPLOY mode. Operators automatically engage hostiles. Prevent enemies from breaching the eastern perimeter.
+      </div>
     </div>
   </div>
 </div>
 
-<!-- overlays -->
-<div id="gameOver" class="overlay"><div class="panel"><h2>Network Breached</h2><p id="goText">Your defense was overwhelmed.</p><button id="retry" class="btn">Restart</button></div></div>
-<div id="victory" class="overlay"><div class="panel"><h2>System Secured</h2><p id="winText">All waves repelled.</p><button id="cont" class="btn">Play Again</button></div></div>
+<!-- Game Over Modal -->
+<div id="gameOverModal" class="overlay">
+  <div class="modal">
+    <h2>Network Breached</h2>
+    <p id="gameOverText">Defense systems compromised.</p>
+    <button id="retryBtn" class="btn btn-primary">Restart Mission</button>
+  </div>
+</div>
 
-<script type="module">
-/* -------------------------
-   Supabase init (v2, ESM)
-   ------------------------- */
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+<!-- Victory Modal -->
+<div id="victoryModal" class="overlay">
+  <div class="modal">
+    <h2>Sector Secured</h2>
+    <p id="victoryText">All hostiles neutralized.</p>
+    <button id="continueBtn" class="btn btn-primary">Next Sector</button>
+  </div>
+</div>
 
-// Use your Supabase project (the one you used earlier)
-const SUPABASE_URL = 'https://jzofwfixzsotrcmrxlsx.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp6b2Z3Zml4enNvdHJjbXJ4bHN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTgzMTczODcsImV4cCI6MjA3Mzg5MzM4N30.zgV7-3R0cuopTtw8caZaYnkM5Mxg1bphJzkuvZGuf-8';
-const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+<script>
+// Game state
+let gameState = {
+  username: localStorage.getItem('symbiotic_player') || '',
+  score: 0,
+  highScore: parseInt(localStorage.getItem('symbiotic_high')) || 0,
+  wave: 0,
+  lives: 5,
+  running: false,
+  placing: false,
+  coins: 0
+};
 
-/* -------------------------
-   DOM refs
-   ------------------------- */
-const canvas = document.getElementById('game');
+// DOM elements
+const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
-const canvasWrap = document.getElementById('canvasWrap');
-const usernameEl = document.getElementById('username');
-const saveBtn = document.getElementById('saveBtn');
-const startBtn = document.getElementById('startBtn');
-const placeBtn = document.getElementById('placeBtn');
-const sellBtn = document.getElementById('sellBtn');
+const elements = {
+  username: document.getElementById('username'),
+  saveBtn: document.getElementById('saveBtn'),
+  startBtn: document.getElementById('startBtn'),
+  placeBtn: document.getElementById('placeBtn'),
+  sellBtn: document.getElementById('sellBtn'),
+  playerName: document.getElementById('playerName'),
+  score: document.getElementById('score'),
+  highScore: document.getElementById('highScore'),
+  wave: document.getElementById('wave'),
+  lives: document.getElementById('lives'),
+  gameOverModal: document.getElementById('gameOverModal'),
+  gameOverText: document.getElementById('gameOverText'),
+  retryBtn: document.getElementById('retryBtn'),
+  victoryModal: document.getElementById('victoryModal'),
+  victoryText: document.getElementById('victoryText'),
+  continueBtn: document.getElementById('continueBtn')
+};
 
-const playerLabel = document.getElementById('playerLabel');
-const scoreEl = document.getElementById('score');
-const highEl = document.getElementById('high');
-const waveEl = document.getElementById('wave');
-const livesEl = document.getElementById('lives');
+// Game objects
+let towers = [];
+let enemies = [];
+let bullets = [];
+let particles = [];
 
-const overlayGameOver = document.getElementById('gameOver');
-const goText = document.getElementById('goText');
-const retryBtn = document.getElementById('retry');
-const overlayWin = document.getElementById('victory');
-const contBtn = document.getElementById('cont');
-const winText = document.getElementById('winText');
+// Game settings
+const GAME_CONFIG = {
+  towerCost: 0,
+  towerRange: 120,
+  towerDamage: 1,
+  towerFireRate: 600,
+  enemyReward: 5,
+  waveBonus: 10
+};
 
-/* -------------------------
-   Canvas sizing & grid
-   ------------------------- */
-let width = 800, height = 500;
-function fitCanvas(){
-  const rect = canvasWrap.getBoundingClientRect();
-  // design logical grid of 80 x 50 (scales nicely)
-  width = Math.floor(rect.width);
-  height = Math.floor(rect.height);
-  canvas.width = Math.max(600, width);
-  canvas.height = Math.max(380, height);
+// Canvas setup
+function setupCanvas() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width;
+  canvas.height = rect.height;
+  
+  // Set up game area
+  gameState.playArea = {
+    x: 40,
+    y: 40,
+    width: canvas.width - 200,
+    height: canvas.height - 80
+  };
 }
-window.addEventListener('resize', ()=>{ fitCanvas(); draw(); });
-fitCanvas();
 
-/* -------------------------
-   Game state
-   ------------------------- */
-let username = localStorage.getItem('symbio_user') || '';
-usernameEl.value = username;
-let score = 0;
-let high = 0;
-let wave = 0;
-let lives = 5;
-let running = false;
-let placing = false;
-let selectedTower = null;
+// Initialize game
+function init() {
+  setupCanvas();
+  elements.username.value = gameState.username;
+  updateDisplay();
+  gameLoop();
+  
+  // Event listeners
+  canvas.addEventListener('click', handleCanvasClick);
+  elements.saveBtn.addEventListener('click', saveUsername);
+  elements.startBtn.addEventListener('click', startWave);
+  elements.placeBtn.addEventListener('click', togglePlaceMode);
+  elements.sellBtn.addEventListener('click', toggleSellMode);
+  elements.retryBtn.addEventListener('click', resetGame);
+  elements.continueBtn.addEventListener('click', resetGame);
+  
+  // Keyboard controls
+  document.addEventListener('keydown', handleKeyPress);
+  
+  // Window resize
+  window.addEventListener('resize', setupCanvas);
+}
 
-/* map & lane
-   - enemies spawn at left edge and move to right
-   - allowed placement area is the top-to-bottom rectangle minus lane
-*/
-const playArea = { x: 30, y: 30, w: canvas.width - 160, h: canvas.height - 60 }; // dynamic, recompute later
-function refreshPlayArea(){ playArea.w = canvas.width - 160; playArea.h = canvas.height - 60; }
-
-/* towers & enemies */
-let towers = []; // {x,y,range,rate, lastShot,level}
-let enemies = []; // {x,y,spd,hp,maxHp, reward}
-let bullets = []; // {x,y,vx,vy,dmg}
-
-/* visuals */
-const NEON = { operator: '#00ff88', enemy:'#ff4a4a', bullet:'#6ef0ff', grid:'#062a23' };
-
-/* helper util */
-function rand(min,max){ return Math.random()*(max-min)+min; }
-function distance(a,b){ return Math.hypot(a.x-b.x,a.y-b.y); }
-
-/* -------------------------
-   Game mechanics params
-   ------------------------- */
-let spawnCooldown = 0;
-let spawnRate = 1000; // ms between spawns in wave (adjust with difficulty)
-let waveSize = 8;
-let enemiesPassed = 0;
-
-/* tower defaults */
-const BASE_TOWER = { cost:0, range:120, rate:600, damage:1 };
-
-/* score / coins (we use score only as currency here) */
-let coins = 0;
-
-/* -------------------------
-   Supabase helper: high score (per username)
-   Table: symbiotic_scores (username text, score int, created_at)
-   ------------------------- */
-async function loadHigh(){
-  if (!username) return;
-  try {
-    const { data, error } = await supabase
-      .from('symbiotic_scores')
-      .select('score')
-      .eq('username', username)
-      .order('score', {ascending: false})
-      .limit(1);
-    if (!error && data && data.length) high = data[0].score;
-    else high = 0;
-    highEl.textContent = high;
-  } catch(e){
-    console.warn(e);
-    high = 0;
+// Handle canvas clicks
+function handleCanvasClick(event) {
+  const rect = canvas.getBoundingClientRect();
+  const x = event.clientX - rect.left;
+  const y = event.clientY - rect.top;
+  
+  if (gameState.placing) {
+    placeTower(x, y);
   }
 }
 
-async function saveHighIfNeeded(){
-  if (!username) return;
-  if (score <= high) return;
-  try {
-    await supabase.from('symbiotic_scores').insert([{ username, score }]);
-    high = score;
-    highEl.textContent = high;
-  } catch(e){ console.warn('save failed', e); }
+// Toggle place mode
+function togglePlaceMode() {
+  gameState.placing = !gameState.placing;
+  elements.placeBtn.textContent = gameState.placing ? 'Click to Deploy' : 'Deploy Operator (P)';
+  elements.placeBtn.classList.toggle('placing', gameState.placing);
 }
 
-/* -------------------------
-   Enemy spawning & waves
-   ------------------------- */
-function startWave(){
-  if (running) return;
-  running = true;
-  wave++;
-  waveEl.textContent = wave;
-  spawnRate = Math.max(350, 1200 - wave * 60); // faster each wave
-  waveSize = 6 + Math.floor(wave * 1.3);
-  spawnCooldown = 0;
-  enemiesPassed = 0;
-  startBtn.disabled = true;
+// Toggle sell mode (placeholder)
+function toggleSellMode() {
+  // Implementation for sell mode
+  alert('Select an operator to remove (feature coming soon)');
 }
 
-/* spawn single enemy */
-function spawnEnemy(){
-  const y = playArea.y + (playArea.h * Math.random() * 0.9) + 10;
-  // type scaling with wave
-  const hp = 1 + Math.floor(wave * 0.35);
-  const spd = 0.6 + (wave * 0.05) + Math.random()*0.5;
-  enemies.push({ x: playArea.x - 20, y, spd, hp, maxHp:hp, reward: 5 + Math.floor(wave*0.7) });
-}
-
-/* -------------------------
-   Tower placement & shooting
-   ------------------------- */
-function canPlaceAt(x,y){
-  // require inside playArea and not overlapping others
-  if (x < playArea.x + 10 || x > playArea.x + playArea.w - 10) return false;
-  if (y < playArea.y + 10 || y > playArea.y + playArea.h - 10) return false;
-  for (const t of towers){
-    if (Math.hypot(t.x - x, t.y - y) < 40) return false;
+// Save username
+function saveUsername() {
+  const username = elements.username.value.trim();
+  if (!username) {
+    alert('Please enter a username');
+    return;
   }
+  
+  gameState.username = username;
+  localStorage.setItem('symbiotic_player', username);
+  elements.playerName.textContent = `Commander ${username}`;
+  elements.saveBtn.textContent = 'Saved!';
+  setTimeout(() => {
+    elements.saveBtn.textContent = 'Save';
+  }, 1000);
+}
+
+// Start wave
+function startWave() {
+  if (gameState.running) return;
+  
+  gameState.running = true;
+  gameState.wave++;
+  gameState.spawnCount = 0;
+  gameState.maxSpawns = 6 + Math.floor(gameState.wave * 1.5);
+  gameState.spawnRate = Math.max(300, 1000 - gameState.wave * 50);
+  gameState.lastSpawn = 0;
+  
+  elements.startBtn.disabled = true;
+  updateDisplay();
+}
+
+// Place tower
+function placeTower(x, y) {
+  if (!canPlaceTower(x, y)) return;
+  
+  towers.push({
+    x: x,
+    y: y,
+    range: GAME_CONFIG.towerRange,
+    damage: GAME_CONFIG.towerDamage,
+    fireRate: GAME_CONFIG.towerFireRate,
+    lastShot: 0
+  });
+  
+  gameState.placing = false;
+  elements.placeBtn.textContent = 'Deploy Operator (P)';
+  elements.placeBtn.classList.remove('placing');
+  
+  // Audio feedback
+  playSound('place');
+}
+
+// Check if tower can be placed
+function canPlaceTower(x, y) {
+  const area = gameState.playArea;
+  
+  // Check bounds
+  if (x < area.x + 20 || x > area.x + area.width - 20 ||
+      y < area.y + 20 || y > area.y + area.height - 20) {
+    return false;
+  }
+  
+  // Check overlaps
+  for (const tower of towers) {
+    if (distance(tower, {x, y}) < 50) return false;
+  }
+  
   return true;
 }
 
-function placeTower(x,y){
-  if (!canPlaceAt(x,y)) return false;
-  // cost is 0 for first free operators, later we might implement coin cost
-  towers.push({ x, y, range: BASE_TOWER.range, rate: BASE_TOWER.rate, lastShot: 0, damage: BASE_TOWER.damage });
-  audioClick();
-  return true;
+// Spawn enemy
+function spawnEnemy() {
+  const area = gameState.playArea;
+  const y = area.y + Math.random() * area.height;
+  
+  enemies.push({
+    x: area.x - 30,
+    y: y,
+    speed: 0.8 + gameState.wave * 0.1 + Math.random() * 0.4,
+    hp: 1 + Math.floor(gameState.wave * 0.4),
+    maxHp: 1 + Math.floor(gameState.wave * 0.4),
+    reward: GAME_CONFIG.enemyReward + Math.floor(gameState.wave * 0.5)
+  });
 }
 
-function sellNearest(x,y){
-  let nearest = null, best = 9999;
-  for (let i=0;i<towers.length;i++){
-    const d = Math.hypot(towers[i].x-x,towers[i].y-y);
-    if (d < best){ best = d; nearest = i; }
-  }
-  if (nearest !== null && best < 60){
-    towers.splice(nearest,1);
-    audioClick();
-    return true;
-  }
-  return false;
-}
-
-/* -------------------------
-   Shooting & bullets
-   ------------------------- */
-function updateTowers(dt, now){
-  for (const t of towers){
-    // find nearest enemy in range
-    let target = null, best = 9999;
-    for (const e of enemies){
-      const d = Math.hypot(e.x - t.x, e.y - t.y);
-      if (d <= t.range && d < best){
-        best = d;
-        target = e;
+// Update towers
+function updateTowers(deltaTime) {
+  for (const tower of towers) {
+    // Find target
+    let target = null;
+    let closestDistance = tower.range;
+    
+    for (const enemy of enemies) {
+      const dist = distance(tower, enemy);
+      if (dist < closestDistance) {
+        closestDistance = dist;
+        target = enemy;
       }
     }
-    if (target && (now - t.lastShot) > t.rate){
-      // shoot bullet
-      const angle = Math.atan2(target.y - t.y, target.x - t.x);
-      bullets.push({ x: t.x, y: t.y, vx: Math.cos(angle)*8, vy: Math.sin(angle)*8, dmg: t.damage });
-      t.lastShot = now;
+    
+    // Shoot at target
+    if (target && Date.now() - tower.lastShot > tower.fireRate) {
+      const angle = Math.atan2(target.y - tower.y, target.x - tower.x);
+      bullets.push({
+        x: tower.x,
+        y: tower.y,
+        vx: Math.cos(angle) * 8,
+        vy: Math.sin(angle) * 8,
+        damage: tower.damage
+      });
+      
+      tower.lastShot = Date.now();
+      playSound('shoot');
     }
   }
 }
 
-function updateBullets(dt){
-  for (let i=bullets.length-1;i>=0;i--){
-    const b = bullets[i];
-    b.x += b.vx * dt * 0.06;
-    b.y += b.vy * dt * 0.06;
-    // check offscreen
-    if (b.x < 0 || b.x > canvas.width || b.y < 0 || b.y > canvas.height){ bullets.splice(i,1); continue; }
-    // collision with enemies
-    for (let j=0;j<enemies.length;j++){
-      const e = enemies[j];
-      if (Math.hypot(e.x - b.x, e.y - b.y) < 14){
-        e.hp -= b.dmg;
-        bullets.splice(i,1);
-        if (e.hp <= 0){
-          // reward + effect
-          score += e.reward;
-          coins += Math.floor(e.reward/1);
-          audioPop();
-          enemies.splice(j,1);
+// Update bullets
+function updateBullets(deltaTime) {
+  for (let i = bullets.length - 1; i >= 0; i--) {
+    const bullet = bullets[i];
+    bullet.x += bullet.vx;
+    bullet.y += bullet.vy;
+    
+    // Remove if off screen
+    if (bullet.x < 0 || bullet.x > canvas.width || 
+        bullet.y < 0 || bullet.y > canvas.height) {
+      bullets.splice(i, 1);
+      continue;
+    }
+    
+    // Check enemy collision
+    for (let j = 0; j < enemies.length; j++) {
+      const enemy = enemies[j];
+      if (distance(bullet, enemy) < 15) {
+        enemy.hp -= bullet.damage;
+        bullets.splice(i, 1);
+        
+        if (enemy.hp <= 0) {
+          gameState.score += enemy.reward;
+          gameState.coins += enemy.reward;
+          enemies.splice(j, 1);
+          createParticles(enemy.x, enemy.y, '#00d4ff');
+          playSound('hit');
         }
         break;
       }
@@ -319,282 +720,291 @@ function updateBullets(dt){
   }
 }
 
-/* -------------------------
-   Enemy movement & goal
-   ------------------------- */
-function updateEnemies(dt){
-  for (let i=enemies.length-1;i>=0;i--){
-    const e = enemies[i];
-    e.x += e.spd * dt * 0.06;
-    // reached end (succeed)
-    if (e.x > playArea.x + playArea.w - 10){
-      enemies.splice(i,1);
-      lives--;
-      enemiesPassed++;
-      audioHit();
-      if (lives <= 0) return endGame();
+// Update enemies
+function updateEnemies(deltaTime) {
+  const area = gameState.playArea;
+  
+  for (let i = enemies.length - 1; i >= 0; i--) {
+    const enemy = enemies[i];
+    enemy.x += enemy.speed;
+    
+    // Check if reached end
+    if (enemy.x > area.x + area.width) {
+      enemies.splice(i, 1);
+      gameState.lives--;
+      
+      if (gameState.lives <= 0) {
+        endGame();
+        return;
+      }
+      
+      playSound('damage');
+      updateDisplay();
     }
   }
 }
 
-/* -------------------------
-   Drawing
-   ------------------------- */
-function draw(){
-  refreshPlayArea();
-  ctx.clearRect(0,0,canvas.width,canvas.height);
+// Create particle effects
+function createParticles(x, y, color) {
+  for (let i = 0; i < 8; i++) {
+    particles.push({
+      x: x,
+      y: y,
+      vx: (Math.random() - 0.5) * 6,
+      vy: (Math.random() - 0.5) * 6,
+      life: 30,
+      maxLife: 30,
+      color: color
+    });
+  }
+}
 
-  // background grid
-  ctx.fillStyle = '#021716';
-  ctx.fillRect(0,0,canvas.width,canvas.height);
-  // subtle play area
-  ctx.fillStyle = 'rgba(0,0,0,0.15)';
-  ctx.fillRect(playArea.x, playArea.y, playArea.w, playArea.h);
+// Update particles
+function updateParticles() {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life--;
+    p.vx *= 0.98;
+    p.vy *= 0.98;
+    
+    if (p.life <= 0) {
+      particles.splice(i, 1);
+    }
+  }
+}
 
-  // decorative neon border for play area
-  ctx.strokeStyle = 'rgba(0,255,136,0.09)';
+// Main game loop
+function gameLoop() {
+  const now = Date.now();
+  
+  if (gameState.running) {
+    // Spawn enemies
+    if (gameState.spawnCount < gameState.maxSpawns && 
+        now - gameState.lastSpawn > gameState.spawnRate) {
+      spawnEnemy();
+      gameState.spawnCount++;
+      gameState.lastSpawn = now;
+    }
+    
+    // Check wave completion
+    if (gameState.spawnCount >= gameState.maxSpawns && enemies.length === 0) {
+      gameState.running = false;
+      gameState.score += GAME_CONFIG.waveBonus + gameState.wave * 5;
+      elements.startBtn.disabled = false;
+      updateHighScore();
+      updateDisplay();
+    }
+    
+    // Update game objects
+    updateTowers();
+    updateBullets();
+    updateEnemies();
+  }
+  
+  updateParticles();
+  render();
+  requestAnimationFrame(gameLoop);
+}
+
+// Render game
+function render() {
+  // Clear canvas
+  ctx.fillStyle = '#0a1428';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  
+  // Draw play area
+  const area = gameState.playArea;
+  ctx.strokeStyle = 'rgba(0, 212, 255, 0.3)';
   ctx.lineWidth = 2;
-  roundRect(ctx, playArea.x-2, playArea.y-2, playArea.w+4, playArea.h+4, 8, false, true);
-
-  // draw towers
-  for (const t of towers){
-    // glow ring
+  ctx.strokeRect(area.x, area.y, area.width, area.height);
+  
+  // Draw grid
+  ctx.strokeStyle = 'rgba(0, 212, 255, 0.1)';
+  ctx.lineWidth = 1;
+  for (let x = area.x; x < area.x + area.width; x += 40) {
     ctx.beginPath();
-    ctx.fillStyle = 'rgba(0,255,136,0.06)';
-    ctx.arc(t.x, t.y, t.range*0.6, 0, Math.PI*2);
+    ctx.moveTo(x, area.y);
+    ctx.lineTo(x, area.y + area.height);
+    ctx.stroke();
+  }
+  for (let y = area.y; y < area.y + area.height; y += 40) {
+    ctx.beginPath();
+    ctx.moveTo(area.x, y);
+    ctx.lineTo(area.x + area.width, y);
+    ctx.stroke();
+  }
+  
+  // Draw towers
+  for (const tower of towers) {
+    // Range circle
+    ctx.beginPath();
+    ctx.strokeStyle = 'rgba(0, 212, 255, 0.2)';
+    ctx.lineWidth = 1;
+    ctx.arc(tower.x, tower.y, tower.range, 0, Math.PI * 2);
+    ctx.stroke();
+    
+    // Tower body
+    ctx.fillStyle = '#00d4ff';
+    ctx.shadowColor = '#00d4ff';
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.arc(tower.x, tower.y, 15, 0, Math.PI * 2);
     ctx.fill();
-    // tower core
-    ctx.fillStyle = NEON.operator;
-    roundRect(ctx, t.x-12, t.y-12, 24, 24, 6, true, false);
-    // center S-like glyph
-    ctx.fillStyle = '#022';
-    ctx.font = '14px sans-serif';
+    ctx.shadowBlur = 0;
+    
+    // Tower symbol
+    ctx.fillStyle = '#0a1428';
+    ctx.font = 'bold 12px Orbitron';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('S', t.x, t.y);
+    ctx.fillText('S', tower.x, tower.y);
   }
-
-  // draw enemies
-  for (const e of enemies){
-    // health bar
-    const w = 28;
-    ctx.fillStyle = '#222';
-    ctx.fillRect(e.x - w/2, e.y - 18, w, 4);
-    ctx.fillStyle = 'rgba(255,74,74,0.9)';
-    ctx.fillRect(e.x - w/2, e.y -18, w * (e.hp / e.maxHp), 4);
-
-    // enemy body (glowing blob)
-    ctx.beginPath();
-    ctx.fillStyle = NEON.enemy;
-    ctx.shadowColor = NEON.enemy;
-    ctx.shadowBlur = 12;
-    ctx.arc(e.x, e.y, 12, 0, Math.PI*2);
-    ctx.fill();
-    ctx.shadowBlur = 0;
-  }
-
-  // bullets
-  for (const b of bullets){
-    ctx.beginPath();
-    ctx.fillStyle = NEON.bullet;
-    ctx.shadowColor = NEON.bullet;
+  
+  // Draw enemies
+  for (const enemy of enemies) {
+    // Health bar
+    const barWidth = 30;
+    const barHeight = 4;
+    const healthPercent = enemy.hp / enemy.maxHp;
+    
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+    ctx.fillRect(enemy.x - barWidth/2, enemy.y - 25, barWidth, barHeight);
+    
+    ctx.fillStyle = healthPercent > 0.5 ? '#4ecdc4' : '#ff6b6b';
+    ctx.fillRect(enemy.x - barWidth/2, enemy.y - 25, barWidth * healthPercent, barHeight);
+    
+    // Enemy body
+    ctx.fillStyle = '#ff6b6b';
+    ctx.shadowColor = '#ff6b6b';
     ctx.shadowBlur = 8;
-    ctx.arc(b.x, b.y, 4, 0, Math.PI*2);
+    ctx.beginPath();
+    ctx.arc(enemy.x, enemy.y, 12, 0, Math.PI * 2);
     ctx.fill();
     ctx.shadowBlur = 0;
   }
-
-  // HUD draw values
-  scoreEl.textContent = score;
-  livesEl.textContent = lives;
-  waveEl.textContent = wave;
-}
-
-/* nice rounded rect helper */
-function roundRect(ctx,x,y,w,h,r,fill,stroke){
-  if (typeof r === 'undefined') r=5;
-  ctx.beginPath();
-  ctx.moveTo(x+r,y);
-  ctx.arcTo(x+w,y,x+w,y+h,r);
-  ctx.arcTo(x+w,y+h,x,y+h,r);
-  ctx.arcTo(x,y+h,x,y,r);
-  ctx.arcTo(x,y,x+w,y,r);
-  ctx.closePath();
-  if(fill) ctx.fill();
-  if(stroke) ctx.stroke();
-}
-
-/* -------------------------
-   simple audio events (tiny beeps)
-   ------------------------- */
-const AudioCtx = (window.AudioContext || window.webkitAudioContext) ? new (window.AudioContext || window.webkitAudioContext)() : null;
-function beep(freq,dur=0.06,vol=0.05,type='sine'){
-  if(!AudioCtx) return;
-  const o = AudioCtx.createOscillator();
-  const g = AudioCtx.createGain();
-  o.type=type; o.frequency.value=freq;
-  g.gain.value = vol;
-  o.connect(g); g.connect(AudioCtx.destination);
-  o.start();
-  o.stop(AudioCtx.currentTime + dur);
-}
-function audioClick(){ beep(900,0.03,'square'); }
-function audioPop(){ beep(1200,0.09,'sawtooth'); }
-function audioHit(){ beep(240,0.12,'sine'); }
-
-/* -------------------------
-   Update loop
-   ------------------------- */
-let lastTime = performance.now();
-let spawnedThisWave = 0;
-function loop(now){
-  const dt = now - lastTime;
-  lastTime = now;
-
-  if (running){
-    // spawn logic
-    if (spawnedThisWave < waveSize){
-      spawnCooldown -= dt;
-      if (spawnCooldown <= 0){
-        spawnEnemy();
-        spawnedThisWave++;
-        spawnCooldown = spawnRate;
-      }
-    } else if (enemies.length === 0){
-      // wave ended
-      running = false;
-      startBtn.disabled = false;
-      spawnedThisWave = 0;
-      // small progression reward
-      coins += 10 + wave*2;
-      // auto-save high if reached new best
-      saveHighIfNeeded();
-    }
-
-    // update towers (shoot)
-    updateTowers(dt, now);
-    // update bullets
-    updateBullets(dt);
-    // update enemies
-    updateEnemies(dt);
+  
+  // Draw bullets
+  for (const bullet of bullets) {
+    ctx.fillStyle = '#4ecdc4';
+    ctx.shadowColor = '#4ecdc4';
+    ctx.shadowBlur = 5;
+    ctx.beginPath();
+    ctx.arc(bullet.x, bullet.y, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
   }
-
-  draw();
-  requestAnimationFrame(loop);
-}
-requestAnimationFrame(loop);
-
-/* -------------------------
-   Input handlers
-   ------------------------- */
-canvas.addEventListener('click', (ev)=>{
-  const rect = canvas.getBoundingClientRect();
-  const x = (ev.clientX - rect.left);
-  const y = (ev.clientY - rect.top);
-  if (placing){
-    if (placeTower(x,y)) { placing = false; placeBtn.textContent = 'Place Operator (P)'; }
-  } else {
-    // quick sell if clicking near tower and sell mode active
-    // no-op for now
+  
+  // Draw particles
+  for (const particle of particles) {
+    const alpha = particle.life / particle.maxLife;
+    ctx.fillStyle = particle.color + Math.floor(alpha * 255).toString(16).padStart(2, '0');
+    ctx.beginPath();
+    ctx.arc(particle.x, particle.y, 2, 0, Math.PI * 2);
+    ctx.fill();
   }
-});
-
-saveBtn.addEventListener('click', ()=>{
-  const v = usernameEl.value.trim();
-  if (!v) { alert('Enter username'); return; }
-  username = v;
-  localStorage.setItem('symbio_user', username);
-  playerLabel.textContent = `Player: ${username}`;
-  loadHigh();
-  saveBtn.textContent = 'Saved!';
-  setTimeout(()=> saveBtn.textContent = 'Save',900);
-});
-
-startBtn.addEventListener('click', ()=> { startWave(); });
-
-placeBtn.addEventListener('click', ()=>{
-  placing = !placing;
-  placeBtn.textContent = placing ? 'Click map to place' : 'Place Operator (P)';
-});
-
-sellBtn.addEventListener('click', ()=>{ /* enter sell mode if you want later */ alert('Click a tower to sell (not implemented)'); });
-
-document.addEventListener('keydown', (e)=>{
-  if (e.key === 'p' || e.key === 'P') { placeBtn.click(); }
-  if (e.key === 's' || e.key === 'S') { sellBtn.click(); }
-  if (e.key === ' ') { if (!running) startBtn.click(); }
-});
-
-/* -------------------------
-   end game & restart
-   ------------------------- */
-function endGame(){
-  running = false;
-  overlayGameOver.style.display = 'flex';
-  goText.textContent = `Wave ${wave} — Score ${score}`;
-  saveHighIfNeeded();
 }
-retryBtn.addEventListener('click', ()=>{
-  overlayGameOver.style.display = 'none';
-  restart();
-});
-contBtn.addEventListener('click', ()=>{
-  overlayWin.style.display = 'none';
-  restart();
-});
 
-function restart(){
+// Utility functions
+function distance(a, b) {
+  return Math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2);
+}
+
+function updateDisplay() {
+  elements.score.textContent = gameState.score;
+  elements.highScore.textContent = gameState.highScore;
+  elements.wave.textContent = gameState.wave;
+  elements.lives.textContent = gameState.lives;
+  elements.playerName.textContent = gameState.username ? `Commander ${gameState.username}` : 'Commander';
+}
+
+function updateHighScore() {
+  if (gameState.score > gameState.highScore) {
+    gameState.highScore = gameState.score;
+    localStorage.setItem('symbiotic_high', gameState.highScore.toString());
+  }
+}
+
+function endGame() {
+  gameState.running = false;
+  updateHighScore();
+  elements.gameOverText.textContent = `Wave ${gameState.wave} completed. Final score: ${gameState.score}`;
+  elements.gameOverModal.style.display = 'flex';
+}
+
+function resetGame() {
   towers = [];
   enemies = [];
   bullets = [];
-  score = 0;
-  coins = 0;
-  wave = 0;
-  lives = 5;
-  running = false;
-  startBtn.disabled = false;
-  updateHudAll();
+  particles = [];
+  
+  gameState.score = 0;
+  gameState.wave = 0;
+  gameState.lives = 5;
+  gameState.running = false;
+  gameState.placing = false;
+  
+  elements.startBtn.disabled = false;
+  elements.placeBtn.textContent = 'Deploy Operator (P)';
+  elements.placeBtn.classList.remove('placing');
+  elements.gameOverModal.style.display = 'none';
+  elements.victoryModal.style.display = 'none';
+  
+  updateDisplay();
 }
 
-/* -------------------------
-   Helpers: tower place & update HUD
-   ------------------------- */
-function updateHudAll(){ scoreEl.textContent = score; highEl.textContent = high; waveEl.textContent = wave; livesEl.textContent = lives; playerLabel.textContent = `Player: ${username || '—'}`; }
-
-function updateTowers(dt, now){
-  for (const t of towers){
-    // same as earlier but with now param
-    let target = null, bd = 99999;
-    for (const e of enemies){
-      const d = Math.hypot(e.x - t.x, e.y - t.y);
-      if (d < t.range && d < bd){
-        bd = d; target = e;
-      }
-    }
-    if (target && (now - (t.lastShot||0) > t.rate)){
-      const angle = Math.atan2(target.y - t.y, target.x - t.x);
-      bullets.push({ x: t.x, y: t.y, vx: Math.cos(angle)*6, vy: Math.sin(angle)*6, dmg: t.damage });
-      t.lastShot = now;
-    }
+function handleKeyPress(event) {
+  switch(event.key.toLowerCase()) {
+    case 'p':
+      togglePlaceMode();
+      break;
+    case 'r':
+      toggleSellMode();
+      break;
+    case ' ':
+      event.preventDefault();
+      if (!gameState.running) startWave();
+      break;
   }
 }
 
-/* small compatibility: if players placed before canvas resized, adjust */
-function placeTower(x,y){
-  if (!canPlaceAt(x,y)) return false;
-  towers.push({ x, y, range: BASE_TOWER.range, rate: BASE_TOWER.rate, lastShot: 0, damage: BASE_TOWER.damage });
-  audioFeedback();
-  updateHudAll();
-  return true;
+// Simple audio system
+function playSound(type) {
+  if (!window.AudioContext && !window.webkitAudioContext) return;
+  
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const oscillator = audioCtx.createOscillator();
+  const gainNode = audioCtx.createGain();
+  
+  oscillator.connect(gainNode);
+  gainNode.connect(audioCtx.destination);
+  
+  switch(type) {
+    case 'place':
+      oscillator.frequency.value = 800;
+      gainNode.gain.value = 0.1;
+      break;
+    case 'shoot':
+      oscillator.frequency.value = 1200;
+      gainNode.gain.value = 0.05;
+      break;
+    case 'hit':
+      oscillator.frequency.value = 600;
+      gainNode.gain.value = 0.08;
+      break;
+    case 'damage':
+      oscillator.frequency.value = 200;
+      gainNode.gain.value = 0.15;
+      break;
+  }
+  
+  oscillator.start();
+  oscillator.stop(audioCtx.currentTime + 0.1);
 }
 
-function audioFeedback(){ audioClick(); }
-
-/* initial HUD */
-updateHudAll();
-loadHigh();
-draw();
-
+// Initialize game when page loads
+window.addEventListener('load', init);
 </script>
 </body>
 </html>
